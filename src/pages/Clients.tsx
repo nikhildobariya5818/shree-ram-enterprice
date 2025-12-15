@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { useClients, useAddClient, useDeleteClient, useUpdateClient } from '@/hooks/useClients';
-import { useOrdersByClient } from '@/hooks/useOrders';
-import { useAuth } from '@/contexts/AuthContext';
-import { Client } from '@/types';
+"use client"
+
+import { useState } from "react"
+import { MainLayout } from "@/components/layout/MainLayout"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { useClients, useAddClient, useDeleteClient, useUpdateClient } from "@/hooks/useClients"
+import { useOrdersByClient } from "@/hooks/useOrders"
+import { useAuth } from "@/contexts/AuthContext"
+import type { Client } from "@/types"
 import {
   Users,
   Plus,
@@ -18,24 +20,12 @@ import {
   Trash2,
   Eye,
   Loader2,
-  X,
   ArrowLeft,
   Calendar,
-} from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+} from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,44 +35,44 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { format } from 'date-fns';
+} from "@/components/ui/alert-dialog"
+import { format } from "date-fns"
 
 export default function Clients() {
-  const { isAdmin } = useAuth();
-  const { data: clients = [], isLoading } = useClients();
-  const addClient = useAddClient();
-  const deleteClient = useDeleteClient();
-  const updateClient = useUpdateClient();
-  
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [deleteClientId, setDeleteClientId] = useState<string | null>(null);
-  const [editClient, setEditClient] = useState<Client | null>(null);
-  const [viewClient, setViewClient] = useState<Client | null>(null);
-  
+  const { isAdmin } = useAuth()
+  const { data: clients = [], isLoading } = useClients()
+  const addClient = useAddClient()
+  const deleteClient = useDeleteClient()
+  const updateClient = useUpdateClient()
+
+  const [searchQuery, setSearchQuery] = useState("")
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [deleteClientId, setDeleteClientId] = useState<string | null>(null)
+  const [editClient, setEditClient] = useState<Client | null>(null)
+  const [viewClient, setViewClient] = useState<Client | null>(null)
+
   const [newClient, setNewClient] = useState({
-    name: '',
-    city: '',
-    phone: '',
-    address: '',
-    opening_balance: '',
-  });
+    name: "",
+    city: "",
+    phone: "",
+    address: "",
+    opening_balance: "",
+  })
 
   const [editForm, setEditForm] = useState({
-    name: '',
-    city: '',
-    phone: '',
-    address: '',
-    opening_balance: '',
-  });
+    name: "",
+    city: "",
+    phone: "",
+    address: "",
+    opening_balance: "",
+  })
 
   const filteredClients = clients.filter(
     (client) =>
       client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       client.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.phone.includes(searchQuery)
-  );
+      client.phone.includes(searchQuery),
+  )
 
   const handleAddClient = async () => {
     await addClient.mutateAsync({
@@ -90,29 +80,29 @@ export default function Clients() {
       city: newClient.city,
       phone: newClient.phone,
       address: newClient.address || undefined,
-      opening_balance: parseFloat(newClient.opening_balance) || 0,
-    });
-    setIsAddDialogOpen(false);
-    setNewClient({ name: '', city: '', phone: '', address: '', opening_balance: '' });
-  };
+      opening_balance: Number.parseFloat(newClient.opening_balance) || 0,
+    })
+    setIsAddDialogOpen(false)
+    setNewClient({ name: "", city: "", phone: "", address: "", opening_balance: "" })
+  }
 
   const handleDeleteClient = async () => {
     if (deleteClientId) {
-      await deleteClient.mutateAsync(deleteClientId);
-      setDeleteClientId(null);
+      await deleteClient.mutateAsync(deleteClientId)
+      setDeleteClientId(null)
     }
-  };
+  }
 
   const handleEditClient = (client: Client) => {
-    setEditClient(client);
+    setEditClient(client)
     setEditForm({
       name: client.name,
       city: client.city,
       phone: client.phone,
-      address: client.address || '',
-      opening_balance: client.opening_balance?.toString() || '0',
-    });
-  };
+      address: client.address || "",
+      opening_balance: client.opening_balance?.toString() || "0",
+    })
+  }
 
   const handleUpdateClient = async () => {
     if (editClient) {
@@ -122,11 +112,11 @@ export default function Clients() {
         city: editForm.city,
         phone: editForm.phone,
         address: editForm.address || undefined,
-        opening_balance: parseFloat(editForm.opening_balance) || 0,
-      });
-      setEditClient(null);
+        opening_balance: Number.parseFloat(editForm.opening_balance) || 0,
+      })
+      setEditClient(null)
     }
-  };
+  }
 
   if (isLoading) {
     return (
@@ -135,12 +125,12 @@ export default function Clients() {
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       </MainLayout>
-    );
+    )
   }
 
   // Client Detail View
   if (viewClient) {
-    return <ClientDetailView client={viewClient} onBack={() => setViewClient(null)} />;
+    return <ClientDetailView client={viewClient} onBack={() => setViewClient(null)} />
   }
 
   return (
@@ -213,12 +203,8 @@ export default function Clients() {
                       onChange={(e) => setNewClient({ ...newClient, opening_balance: e.target.value })}
                     />
                   </div>
-                  <Button 
-                    onClick={handleAddClient} 
-                    className="w-full"
-                    disabled={addClient.isPending}
-                  >
-                    {addClient.isPending ? 'Adding...' : 'Add Client'}
+                  <Button onClick={handleAddClient} className="w-full" disabled={addClient.isPending}>
+                    {addClient.isPending ? "Adding..." : "Add Client"}
                   </Button>
                 </div>
               </DialogContent>
@@ -227,7 +213,7 @@ export default function Clients() {
         </div>
 
         {/* Search */}
-        <div className="relative max-w-md animate-fade-in" style={{ animationDelay: '50ms' }}>
+        <div className="relative max-w-md animate-fade-in" style={{ animationDelay: "50ms" }}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             placeholder="Search by name, city, or phone..."
@@ -275,10 +261,7 @@ export default function Clients() {
                           <Edit className="h-4 w-4 mr-2" />
                           Edit Client
                         </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          className="text-destructive"
-                          onClick={() => setDeleteClientId(client.id)}
-                        >
+                        <DropdownMenuItem className="text-destructive" onClick={() => setDeleteClientId(client.id)}>
                           <Trash2 className="h-4 w-4 mr-2" />
                           Delete
                         </DropdownMenuItem>
@@ -298,7 +281,7 @@ export default function Clients() {
                       <span className="text-sm text-muted-foreground">Current Balance</span>
                       <span className="font-semibold text-lg flex items-center text-warning">
                         <IndianRupee className="h-4 w-4" />
-                        {Number(client.current_balance).toLocaleString('en-IN')}
+                        {Number(client.current_balance).toLocaleString("en-IN")}
                       </span>
                     </div>
                   </div>
@@ -306,8 +289,8 @@ export default function Clients() {
               </div>
 
               <div className="px-6 py-3 bg-muted/30 border-t border-border/50">
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
                   className="w-full justify-center text-primary hover:text-primary"
                   onClick={() => setViewClient(client)}
                 >
@@ -323,7 +306,7 @@ export default function Clients() {
             <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-medium">No clients found</h3>
             <p className="text-muted-foreground">
-              {clients.length === 0 ? 'Add your first client to get started!' : 'Try adjusting your search query'}
+              {clients.length === 0 ? "Add your first client to get started!" : "Try adjusting your search query"}
             </p>
           </div>
         )}
@@ -337,25 +320,16 @@ export default function Clients() {
             <div className="space-y-4 py-4">
               <div className="space-y-2">
                 <Label>Client Name</Label>
-                <Input
-                  value={editForm.name}
-                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                />
+                <Input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>City</Label>
-                  <Input
-                    value={editForm.city}
-                    onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
-                  />
+                  <Input value={editForm.city} onChange={(e) => setEditForm({ ...editForm, city: e.target.value })} />
                 </div>
                 <div className="space-y-2">
                   <Label>Phone</Label>
-                  <Input
-                    value={editForm.phone}
-                    onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                  />
+                  <Input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} />
                 </div>
               </div>
               <div className="space-y-2">
@@ -373,12 +347,8 @@ export default function Clients() {
                   onChange={(e) => setEditForm({ ...editForm, opening_balance: e.target.value })}
                 />
               </div>
-              <Button 
-                onClick={handleUpdateClient} 
-                className="w-full"
-                disabled={updateClient.isPending}
-              >
-                {updateClient.isPending ? 'Updating...' : 'Update Client'}
+              <Button onClick={handleUpdateClient} className="w-full" disabled={updateClient.isPending}>
+                {updateClient.isPending ? "Updating..." : "Update Client"}
               </Button>
             </div>
           </DialogContent>
@@ -390,8 +360,8 @@ export default function Clients() {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete Client?</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete this client and all their orders and payments.
-                This action cannot be undone.
+                This will permanently delete this client and all their orders and payments. This action cannot be
+                undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -402,12 +372,12 @@ export default function Clients() {
         </AlertDialog>
       </div>
     </MainLayout>
-  );
+  )
 }
 
 // Client Detail View Component
 function ClientDetailView({ client, onBack }: { client: Client; onBack: () => void }) {
-  const { data: orders = [], isLoading } = useOrdersByClient(client.id);
+  const { data: orders = [], isLoading } = useOrdersByClient(client.id)
 
   return (
     <MainLayout>
@@ -419,14 +389,14 @@ function ClientDetailView({ client, onBack }: { client: Client; onBack: () => vo
         </Button>
 
         {/* Client Header */}
-        <div className="bg-card rounded-xl shadow-md border border-border/50 p-6">
-          <div className="flex items-start gap-4">
+        <div className="bg-card rounded-xl shadow-md border border-border/50 p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-2xl">
               {client.name.charAt(0)}
             </div>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">{client.name}</h1>
-              <div className="flex flex-wrap gap-4 mt-2 text-sm text-muted-foreground">
+              <h1 className="text-xl sm:text-2xl font-bold">{client.name}</h1>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-4 mt-2 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <MapPin className="h-4 w-4" />
                   {client.city}
@@ -436,15 +406,13 @@ function ClientDetailView({ client, onBack }: { client: Client; onBack: () => vo
                   {client.phone}
                 </span>
               </div>
-              {client.address && (
-                <p className="text-sm text-muted-foreground mt-2">{client.address}</p>
-              )}
+              {client.address && <p className="text-sm text-muted-foreground mt-2">{client.address}</p>}
             </div>
-            <div className="text-right">
+            <div className="w-full sm:w-auto text-left sm:text-right">
               <p className="text-sm text-muted-foreground">Current Balance</p>
-              <p className="text-2xl font-bold text-warning flex items-center justify-end">
+              <p className="text-xl sm:text-2xl font-bold text-warning flex items-center sm:justify-end">
                 <IndianRupee className="h-5 w-5" />
-                {Number(client.current_balance).toLocaleString('en-IN')}
+                {Number(client.current_balance).toLocaleString("en-IN")}
               </p>
             </div>
           </div>
@@ -452,63 +420,104 @@ function ClientDetailView({ client, onBack }: { client: Client; onBack: () => vo
 
         {/* Orders Table */}
         <div className="bg-card rounded-xl shadow-md border border-border/50 overflow-hidden">
-          <div className="p-6 border-b border-border">
+          <div className="p-4 sm:p-6 border-b border-border">
             <h2 className="text-lg font-semibold">Order History</h2>
             <p className="text-sm text-muted-foreground">{orders.length} total orders</p>
           </div>
-          
+
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : orders.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              No orders found for this client
-            </div>
+            <div className="text-center py-12 text-muted-foreground">No orders found for this client</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border bg-muted/50">
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Date & Time</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Material</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Weight</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Rate</th>
-                    <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Location</th>
-                    <th className="text-right px-6 py-4 text-sm font-medium text-muted-foreground">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {orders.map((order) => (
-                    <tr key={order.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4 text-muted-foreground" />
-                          <div>
-                            <p className="font-medium">{format(new Date(order.order_date), 'dd MMM yyyy')}</p>
-                            <p className="text-sm text-muted-foreground">{order.order_time}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
-                          {order.material}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 font-medium">{Number(order.weight).toFixed(3)} MT</td>
-                      <td className="px-6 py-4 text-muted-foreground">₹{Number(order.rate)}/MT</td>
-                      <td className="px-6 py-4 text-sm">{order.location || '-'}</td>
-                      <td className="px-6 py-4 text-right">
-                        <p className="font-semibold text-success">₹{Number(order.total).toLocaleString('en-IN')}</p>
-                      </td>
+            <>
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-border bg-muted/50">
+                      <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Date & Time</th>
+                      <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Material</th>
+                      <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Weight</th>
+                      <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Rate</th>
+                      <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Location</th>
+                      <th className="text-right px-6 py-4 text-sm font-medium text-muted-foreground">Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {orders.map((order) => (
+                      <tr key={order.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4 text-muted-foreground" />
+                            <div>
+                              <p className="font-medium">{format(new Date(order.order_date), "dd MMM yyyy")}</p>
+                              <p className="text-sm text-muted-foreground">{order.order_time}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+                            {order.material}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 font-medium">{Number(order.weight).toFixed(3)} MT</td>
+                        <td className="px-6 py-4 text-muted-foreground">₹{Number(order.rate)}/MT</td>
+                        <td className="px-6 py-4 text-sm">{order.location || "-"}</td>
+                        <td className="px-6 py-4 text-right">
+                          <p className="font-semibold text-success">₹{Number(order.total).toLocaleString("en-IN")}</p>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="md:hidden p-4 space-y-4">
+                {orders.map((order) => (
+                  <div key={order.id} className="bg-muted/30 rounded-lg p-4 border border-border/50">
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-muted-foreground" />
+                        <div>
+                          <p className="font-medium">{format(new Date(order.order_date), "dd MMM yyyy")}</p>
+                          <p className="text-sm text-muted-foreground">{order.order_time}</p>
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+                        {order.material}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Weight:</span>
+                        <span className="font-medium">{Number(order.weight).toFixed(3)} MT</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Rate:</span>
+                        <span>₹{Number(order.rate)}/MT</span>
+                      </div>
+                      {order.location && (
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Location:</span>
+                          <span>{order.location}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between text-sm pt-2 border-t border-border">
+                        <span className="font-medium">Total:</span>
+                        <span className="font-semibold text-success">
+                          ₹{Number(order.total).toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
       </div>
     </MainLayout>
-  );
+  )
 }

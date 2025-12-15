@@ -1,12 +1,14 @@
-import { useState } from 'react';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { usePayments, useAddPayment, useDeletePayment } from '@/hooks/usePayments';
-import { useClients } from '@/hooks/useClients';
-import { useAuth } from '@/contexts/AuthContext';
-import { PaymentMode } from '@/types';
+"use client"
+
+import { useState } from "react"
+import { MainLayout } from "@/components/layout/MainLayout"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { usePayments, useAddPayment, useDeletePayment } from "@/hooks/usePayments"
+import { useClients } from "@/hooks/useClients"
+import { useAuth } from "@/contexts/AuthContext"
+import type { PaymentMode } from "@/types"
 import {
   CreditCard,
   Plus,
@@ -18,21 +20,9 @@ import {
   Building2,
   Loader2,
   Trash2,
-} from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+} from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,71 +32,71 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { format } from 'date-fns';
+} from "@/components/ui/alert-dialog"
+import { format } from "date-fns"
 
 const paymentModeIcons: Record<PaymentMode, typeof Banknote> = {
   Cash: Banknote,
   UPI: Smartphone,
   Bank: Building2,
-};
+}
 
 export default function Payments() {
-  const { isAdmin } = useAuth();
-  const { data: payments = [], isLoading: paymentsLoading } = usePayments();
-  const { data: clients = [], isLoading: clientsLoading } = useClients();
-  const addPayment = useAddPayment();
-  const deletePayment = useDeletePayment();
+  const { isAdmin } = useAuth()
+  const { data: payments = [], isLoading: paymentsLoading } = usePayments()
+  const { data: clients = [], isLoading: clientsLoading } = useClients()
+  const addPayment = useAddPayment()
+  const deletePayment = useDeletePayment()
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [deletePaymentId, setDeletePaymentId] = useState<string | null>(null);
-  
+  const [searchQuery, setSearchQuery] = useState("")
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [deletePaymentId, setDeletePaymentId] = useState<string | null>(null)
+
   const [newPayment, setNewPayment] = useState({
-    client_id: '',
-    payment_date: format(new Date(), 'yyyy-MM-dd'),
-    amount: '',
-    mode: '' as PaymentMode | '',
-    notes: '',
-  });
+    client_id: "",
+    payment_date: format(new Date(), "yyyy-MM-dd"),
+    amount: "",
+    mode: "" as PaymentMode | "",
+    notes: "",
+  })
 
-  const isLoading = paymentsLoading || clientsLoading;
+  const isLoading = paymentsLoading || clientsLoading
 
   const filteredPayments = payments.filter((payment) =>
-    payment.clients?.name?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+    payment.clients?.name?.toLowerCase().includes(searchQuery.toLowerCase()),
+  )
 
-  const totalPayments = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+  const totalPayments = payments.reduce((sum, p) => sum + Number(p.amount), 0)
 
   const handleAddPayment = async () => {
     if (!newPayment.client_id || !newPayment.amount || !newPayment.mode) {
-      return;
+      return
     }
 
     await addPayment.mutateAsync({
       client_id: newPayment.client_id,
       payment_date: newPayment.payment_date,
-      amount: parseFloat(newPayment.amount),
+      amount: Number.parseFloat(newPayment.amount),
       mode: newPayment.mode as PaymentMode,
       notes: newPayment.notes || undefined,
-    });
+    })
 
-    setIsAddDialogOpen(false);
+    setIsAddDialogOpen(false)
     setNewPayment({
-      client_id: '',
-      payment_date: format(new Date(), 'yyyy-MM-dd'),
-      amount: '',
-      mode: '',
-      notes: '',
-    });
-  };
+      client_id: "",
+      payment_date: format(new Date(), "yyyy-MM-dd"),
+      amount: "",
+      mode: "",
+      notes: "",
+    })
+  }
 
   const handleDeletePayment = async () => {
     if (deletePaymentId) {
-      await deletePayment.mutateAsync(deletePaymentId);
-      setDeletePaymentId(null);
+      await deletePayment.mutateAsync(deletePaymentId)
+      setDeletePaymentId(null)
     }
-  };
+  }
 
   if (isLoading) {
     return (
@@ -115,7 +105,7 @@ export default function Payments() {
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       </MainLayout>
-    );
+    )
   }
 
   return (
@@ -129,9 +119,7 @@ export default function Payments() {
             </div>
             <div>
               <h1 className="text-2xl font-bold">Payments</h1>
-              <p className="text-sm text-muted-foreground">
-                Total received: ₹{totalPayments.toLocaleString('en-IN')}
-              </p>
+              <p className="text-sm text-muted-foreground">Total received: ₹{totalPayments.toLocaleString("en-IN")}</p>
             </div>
           </div>
           {isAdmin && (
@@ -212,12 +200,8 @@ export default function Payments() {
                     />
                   </div>
 
-                  <Button 
-                    onClick={handleAddPayment} 
-                    className="w-full"
-                    disabled={addPayment.isPending}
-                  >
-                    {addPayment.isPending ? 'Recording...' : 'Record Payment'}
+                  <Button onClick={handleAddPayment} className="w-full" disabled={addPayment.isPending}>
+                    {addPayment.isPending ? "Recording..." : "Record Payment"}
                   </Button>
                 </div>
               </DialogContent>
@@ -226,7 +210,7 @@ export default function Payments() {
         </div>
 
         {/* Search */}
-        <div className="relative max-w-md animate-fade-in" style={{ animationDelay: '50ms' }}>
+        <div className="relative max-w-md animate-fade-in" style={{ animationDelay: "50ms" }}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             placeholder="Search by client name..."
@@ -239,44 +223,42 @@ export default function Payments() {
         {/* Payments List */}
         <div className="grid gap-4 animate-slide-up">
           {filteredPayments.map((payment, index) => {
-            const ModeIcon = paymentModeIcons[payment.mode];
+            const ModeIcon = paymentModeIcons[payment.mode]
             return (
               <div
                 key={payment.id}
-                className="bg-card rounded-xl shadow-md border border-border/50 p-6 hover:shadow-lg transition-all duration-200"
+                className="bg-card rounded-xl shadow-md border border-border/50 p-4 sm:p-6 hover:shadow-lg transition-all duration-200"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/10">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/10 flex-shrink-0">
                       <ModeIcon className="h-6 w-6 text-success" />
                     </div>
-                    <div>
-                      <h3 className="font-semibold">{payment.clients?.name || 'Unknown'}</h3>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold truncate">{payment.clients?.name || "Unknown"}</h3>
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mt-1">
                         <Calendar className="h-4 w-4" />
-                        {format(new Date(payment.payment_date), 'dd MMM yyyy')}
-                        <span className="px-2 py-0.5 rounded-full bg-muted text-xs font-medium">
-                          {payment.mode}
-                        </span>
+                        {format(new Date(payment.payment_date), "dd MMM yyyy")}
+                        <span className="px-2 py-0.5 rounded-full bg-muted text-xs font-medium">{payment.mode}</span>
                       </div>
                       {payment.notes && (
-                        <p className="text-sm text-muted-foreground mt-1">{payment.notes}</p>
+                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{payment.notes}</p>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-success flex items-center">
-                        <IndianRupee className="h-5 w-5" />
-                        {Number(payment.amount).toLocaleString('en-IN')}
+                  <div className="flex items-center justify-between sm:justify-end gap-4">
+                    <div className="text-left sm:text-right">
+                      <p className="text-xl sm:text-2xl font-bold text-success flex items-center">
+                        <IndianRupee className="h-4 w-4 sm:h-5 sm:w-5" />
+                        {Number(payment.amount).toLocaleString("en-IN")}
                       </p>
                     </div>
                     {isAdmin && (
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-destructive hover:text-destructive"
+                        className="text-destructive hover:text-destructive flex-shrink-0"
                         onClick={() => setDeletePaymentId(payment.id)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -285,7 +267,7 @@ export default function Payments() {
                   </div>
                 </div>
               </div>
-            );
+            )
           })}
         </div>
 
@@ -294,7 +276,7 @@ export default function Payments() {
             <CreditCard className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-medium">No payments found</h3>
             <p className="text-muted-foreground">
-              {payments.length === 0 ? 'Record your first payment!' : 'Try adjusting your search'}
+              {payments.length === 0 ? "Record your first payment!" : "Try adjusting your search"}
             </p>
           </div>
         )}
@@ -305,8 +287,7 @@ export default function Payments() {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete Payment?</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete this payment and update the client's balance.
-                This action cannot be undone.
+                This will permanently delete this payment and update the client's balance. This action cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -317,5 +298,5 @@ export default function Payments() {
         </AlertDialog>
       </div>
     </MainLayout>
-  );
+  )
 }
